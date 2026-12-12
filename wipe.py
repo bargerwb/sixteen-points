@@ -8,17 +8,25 @@ ROW = WIDTH * 4
 SIZE = ROW * HEIGHT
 
 
-def boundary(frame):
+def boundary(frame, full=False):
     t = frame / 24
     def ease(start, duration):
         u = min(1, max(0, (t - start) / duration))
         return u * u * (3 - 2 * u)
+    if full:
+        # Land in color for the fingertip and final look. Each pair is
+        # (start, duration) in film seconds. Smooth to rest between sweeps.
+        beats = [(.38, 2.32), (3.33, 2.42), (6.12, 2.53), (9.48, 2.61),
+                 (12.43, 2.04), (15.04, 1.92), (17.33, 2.42), (20.04, 2.1),
+                 (22.53, 1.93)]
+        return 1 + sum((-1 if j % 2 == 0 else 1) * ease(*beat)
+                       for j, beat in enumerate(beats))
     if t < 2:
         return 1 - ease(.25, 1.5)
     return ease(2.3, 2.25) * (1 - ease(5.15, 2.2))
 
 
-def section(first, last, offset):
+def section(first, last, offset, full=False):
     command = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-ss', str(first / 24),
                '-i', 'web/sixteen-points.mp4', '-frames:v', str(last - first),
                '-f', 'rawvideo', '-pix_fmt', 'rgba', '-']
@@ -31,7 +39,7 @@ def section(first, last, offset):
             edges = mesh.stdout.read(SIZE)
             if len(shaded) != SIZE or len(edges) != SIZE:
                 raise RuntimeError(f'Incomplete frame {first + i}')
-            split = 4 * round(WIDTH * boundary(offset + i))
+            split = 4 * round(WIDTH * boundary(offset + i, full))
             if split in (0, ROW):
                 sys.stdout.buffer.write(edges if split else shaded)
                 continue
@@ -44,5 +52,8 @@ def section(first, last, offset):
 
 
 if __name__ == '__main__':
-    section(24, 72, 0)
-    section(228, 420, 48)
+    if sys.argv[1:] == ['full']:
+        section(0, 600, 0, full=True)
+    else:
+        section(24, 72, 0)
+        section(228, 420, 48)

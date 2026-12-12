@@ -122,6 +122,76 @@ fragment Output shade(Inter a [[stage_in]], depth2d<float> sh [[texture(0)]],
     F dist = a.bary / fw;
     float edge = (1 - smoothstep(.08, .68, min3(dist.x, dist.y, dist.z))) *
                  (1 - smoothstep(.22, 1.05, min3(fw.x, fw.y, fw.z)));
+#ifdef PRISM
+    // A second mesh palette. Two waves of light spread from actual contacts.
+    // Both fill and edges belong to the same triangles as the shaded cut.
+    F mint = F(.23, 1., .91), coral = F(1., .225, .30), lemon = F(1., .89, .32);
+    F blue = F(.18, .37, .98), iris = F(.69, .29, .98);
+    float lit = saturate(.28 + .72 * dot(n, L));
+    float vis = shadowAt(sh, p, n);
+    float meshRim = powr(saturate(1. - abs(dot(n, F(0., -sin(l.angle), cos(l.angle))))), 2.);
+    float t = l.t;
+    float fromFinger = distance(p, F(-61., -38., 37.));
+    float transfer = t - 13.80 - fromFinger / 92.;
+    float twig = t - 18.46 - distance(p, F(-110., -26., 4.)) / 147.;
+    F tint = iris;
+    F line = mint;
+    float amount = .68;
+    float glow = .0;
+    if (deer) {
+        float changed = S(-.05, .24, transfer);
+        tint = mix(coral, mint, changed);
+        line = mix(lemon, F(.45, .91, 1.), changed);
+        amount = .52;
+        glow = .18 + .55 * S(.34, 0., abs(transfer));
+        if (m == 8) tint *= .22;
+        if (m == 9) tint = mix(tint, lemon, .37);
+    } else if (page) {
+        // Distinguish overlapping stroke planes by depth, pigment and height.
+        float ink = dot(c, F(.33,.54,.13));
+        float warm = S(.23,.67,c.r - c.b);
+        float far = S(127., 200., p.y);
+        float night = S(-.1, .9, twig);
+        tint = mix(F(.085,.035,.24), F(.22,.14,.58), ink);
+        tint = mix(tint, F(.08,.49,.73), night * ink);
+        line = mix(iris, mint, night);
+        amount = mix(.33,.21,far);
+        if (m == 33 || m == 34) {
+            tint *= .67;
+            amount = .21;
+        } else if (far > .5) {
+            tint *= .72;
+            glow = .12 + .15 * warm;
+            line = mix(line, coral, warm);
+        } else if (p.z > 1.) {
+            tint = mix(iris, coral, warm);
+            line = mix(F(.92,.69,1.), lemon, warm);
+            glow = .15;
+            amount = .48;
+            if (p.x < -103. && t > 18. && c.r > .83 && c.b < .54) {
+                tint = lemon;
+                glow = .66;
+            }
+        }
+        glow += .45 * S(.18, 0., abs(transfer)) + .37 * S(.17, 0., abs(twig));
+    } else if (m == 14 || m == 15 || m == 4 || m == 5) {
+        tint = coral;
+        line = lemon;
+        glow = .32;
+    } else if (m == 12 || m == 13) {
+        tint = m == 13 ? F(.094,.055,.31) : F(.06,.025,.15);
+        line = F(.45,.37,1.);
+        amount = .31;
+    } else {
+        tint = mix(blue, iris, S(.12, -.24, screen.y));
+        line = mix(mint, F(.73,.81,1.), S(.12,-.24,screen.y));
+    }
+    F bed = F(.022,.012,.075) + tint * ((.07 + .46 * lit) * (.39 + .61 * vis) + glow);
+    F mesh = bed + line * (edge * amount + (page ? .0 : .22 * meshRim));
+    F excess = max(mesh - .78, F(0));
+    mesh += .22 * (1. - exp(-4.55 * excess)) - excess;
+    return {float4(mesh, a.d), float4(n, 0)};
+#else
     F under = deer ? F(.93, .55, .23) : m == 14 || m == 15 ? F(.99, .70, .32) :
               page ? F(.11, .29, .40) : F(.35, .66, .72);
     float diffuse = .32 + .68 * saturate(dot(n, L));
@@ -129,6 +199,7 @@ fragment Output shade(Inter a [[stage_in]], depth2d<float> sh [[texture(0)]],
     F clay = under * diffuse * occlusion + F(.03, .05, .095);
     F wire = deer ? F(1, .90, .60) : F(.52, .92, .96);
     return {float4(mix(clay, wire, edge * (page ? .28 : .61)), a.d), float4(n, 0)};
+#endif
 #endif
     float meet = exp(-pow(abs((l.t - 13.875) * 8.), 2.)) *
                  exp(-dot(p - F(-61., -38., 37.), p - F(-61., -38., 37.)) * .0095);

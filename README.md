@@ -10,11 +10,23 @@ I gave GPT-6.3 Astra in Codex a written brief for an animated short. I asked for
 
 The part I kept coming back to was the room. When the stag comes to life, the kid has to draw **everything**. That meant building the kitchen twice.
 
+## The same shot in triangles
+
+[![The hand is fully shaded on the right while the left shows the stag lifting out of the mesh.](stills/wipe.jpg)](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-wipe.mp4)
+
+**[Full mesh wipe · 25 seconds · 38 MB](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-wipe.mp4)** · [Short version · 10 seconds · 20 MB](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-view.mp4)
+
+The boundary sweeps across two renders of the same frame. Look for the eye coming off the page while the back legs are still lines. The short version cuts between two excerpts.
+
+[![A glowing wire mesh of a stag changing from coral to cyan against violet trees.](stills/prism.jpg)](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-prism.mp4)
+
+**[Prism · mesh only · 25 seconds · 42 MB](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-prism.mp4)**
+
+The coral stag turns cyan where its nose meets the child's finger. The color travels across the triangles, all the way to the tips of the antlers. A second wave starts at the twig. Both full-length mesh renders keep the film's original audio intact.
+
 ## Inside the renderer
 
-[![A frame split between the underlying triangle mesh on the left and the finished film on the right.](stills/mesh.jpg)](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-view.mp4)
-
-[Download the 10-second mesh breakdown · 20 MB](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-view.mp4) · [Compare the second and third cuts](stills/compare.jpg) · [Count all sixteen tips](stills/crown.jpg)
+[The split view](stills/mesh.jpg) · [Compare the second and third cuts](stills/compare.jpg) · [Count all sixteen tips](stills/crown.jpg)
 
 Start at frame 278, just under 12 seconds in. The camera sees the stag's head in three dimensions while its hind legs are still crayon. At that moment the scene submits 977,469 triangles per pass.
 
@@ -23,7 +35,7 @@ Start at frame 278, just under 12 seconds in. The camera sees the stag's head in
 - [The solid kitchen](set.h) and [its drawn counterpart](kitchen.h) share a camera. A [Metal shader](sun.metal#L112) chooses which one to show at each pixel. The [sculpted hand](hands.cpp) has its own [drawn counterpart](paperhands.h).
 - [C++ builds the scene](scene.cpp#L197). The [Objective-C++ render loop](render.mm) sends triangles through a shadow pass and a camera pass. A Metal compute kernel handles focus and color. Raw frames stream to FFmpeg. Python synthesizes the music and effects from noise, impulses and oscillators.
 
-The main film is one continuous shot, 600 frames at 24 fps. The separate mesh clip cuts between two excerpts. I added that view for this repo so you can see the triangles under the materials.
+The main film is one continuous shot, 600 frames at 24 fps. I added [mesh shading](sun.metal#L118) to this repo so you can see the triangles under the materials. The shader measures the distance to each edge using barycentric coordinates. Very fine edges fade to keep the dense fur and wax legible.
 
 ## Run it locally
 
@@ -41,7 +53,13 @@ python3 marks.py
 MESH_VIEW=1 ./frame 278 1280 triangles.png
 ```
 
-For a quick cut with sound, run `python3 score.py` and then `./cut 960 preview.mp4`. For the mesh comparison, run `./breakdown`. It uses the included HD film for the shaded side and replaces `mesh-view.mp4`.
+For a quick cut with sound, run `python3 score.py` and then `./cut 960 preview.mp4`. These commands rebuild the three mesh videos and replace the corresponding MP4s. They use the included HD film for sound and for the finished side of the wipes.
+
+```sh
+./breakdown full    # mesh-wipe.mp4
+./breakdown prism   # mesh-prism.mp4
+./breakdown short   # mesh-view.mp4
+```
 
 For the full render, run `./finish`. It samples at 3840 × 2160, writes a 1080p ProRes 4444 master with stereo PCM, and replaces the two web MP4s and poster. Allow at least 1.5 GB free. The master stays local.
 

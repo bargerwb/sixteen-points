@@ -1,11 +1,29 @@
 #!/bin/bash
-# Two excerpts. Slide a boundary across the same frame in mesh and final shading.
+# ./breakdown [short|full|prism]
+# Keep the film audio intact on both full-length renders.
 set -euo pipefail
 cd "$(dirname "$0")"
 if [[ ! -x ./render || ! -f grip.dat || ! -f path.dat ]]; then
   python3 -B marks.py
   ./build
 fi
+case "${1:-short}" in
+  short) ;;
+  full|prism)
+  if [[ "$1" == prism ]]; then
+    stream() { MESH_VIEW=prism ./render 1920 0 600; }
+    output=mesh-prism.mp4
+  else
+    stream() { python3 -B wipe.py full; }
+    output=mesh-wipe.mp4
+  fi
+  stream | ffmpeg -v error -nostdin -y -f rawvideo -pix_fmt rgba -s 1920x1080 -r 24 -i - \
+    -i web/sixteen-points.mp4 -map 0:v -map 1:a -vf 'scale=1280:720:flags=lanczos:out_color_matrix=bt709,format=yuv420p' \
+    -c:v libx264 -preset fast -crf 16 -maxrate 13M -bufsize 16M -threads 6 -g 48 -c:a copy \
+    -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart "$output"
+  exit 0 ;;
+  *) echo "Usage: ./breakdown [short|full|prism]" >&2; exit 2 ;;
+esac
 python3 -B wipe.py | ffmpeg -hide_banner -loglevel error -nostdin -y -f rawvideo -pixel_format rgba -video_size 1920x1080 -framerate 24 -i - \
   -i web/sixteen-points.mp4 -filter_complex "
   [0:v]scale=1280:720:flags=lanczos:out_color_matrix=bt709,format=yuv420p[v];

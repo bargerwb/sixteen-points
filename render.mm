@@ -21,8 +21,11 @@ int main(int argc, char **argv) {
                                                   encoding:NSUTF8StringEncoding
                                                      error:&err];
         // Optional diagnostic pass added for the public breakdown.
-        if (getenv("MESH_VIEW"))
-            src = [@"#define MESH_VIEW 1\n" stringByAppendingString:src];
+        if (const char *mode = getenv("MESH_VIEW")) {
+            NSString *flags = !strcmp(mode, "prism") ? @"#define MESH_VIEW 1\n#define PRISM 1\n"
+                                                     : @"#define MESH_VIEW 1\n";
+            src = [flags stringByAppendingString:src];
+        }
         id<MTLLibrary> lib = [dev newLibraryWithSource:src options:nil error:&err];
         if (!lib) {
             NSLog(@"%@", err);
