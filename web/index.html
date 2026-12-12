@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff6e5">
+<title>Sixteen Points</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#fff6e5; color:#37201b; font:1rem/1.5 system-ui,sans-serif }
+main { margin:auto; padding:clamp(1rem,4vw,3.75rem) 0; width:min(90%,74rem,140vh) }
+header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 1rem; margin-bottom:1.15rem }
+h1 { font:normal clamp(2.35rem,6vw,5.25rem)/1.1 Georgia,serif; letter-spacing:-.045em; margin:0 }
+small { color:#743d25; font-weight:600; font-size:.875rem; margin-top:.65rem }
+video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#392119 }
+summary { cursor:pointer; padding:.9rem 0; font-weight:550; width:fit-content }
+p { max-width:62ch; margin:0 0 1rem }
+a { color:#6d331e }
+:focus-visible { outline:3px solid #08626d; outline-offset:4px }
+@media (max-height:520px) and (orientation:landscape) {
+ main { padding:0; width:min(100%,177.77svh) }
+ header { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="name">Sixteen Points</h1><small>Animated short &nbsp;·&nbsp; 25 seconds</small></header>
+<video aria-labelledby="name" aria-describedby="description" width="1920" height="1080" controls playsinline preload="metadata" poster="poster.jpg">
+ <source media="(max-width: 600px)" src="sixteen-points-mobile.mp4" type="video/mp4">
+ <source src="sixteen-points.mp4" type="video/mp4">
+ <a href="sixteen-points.mp4">Play Sixteen Points (MP4)</a>
+</video>
+<details>
+<summary>Film description and sound</summary>
+<div id="description">
+<p>Rain taps the window. A child in a green sweater steadies a scrap of paper and draws a stag in brown crayon. The crayon squeaks on a branch of a tree. The stag’s ear twitches.</p>
+<p>The stag blinks. Its antlers pull free while its hind legs are still brown lines on the page. It twists and paws the paper. As the child draws the last branches, both hands, the table and the view outside turn to crayon. A chip of sun yellow clings to the stag’s coat.</p>
+<p>The stag rests its nose on the child’s fingertip and closes its eyes. It leaves a gold mark on the nail.</p>
+<p>The stag gathers itself and leaps. Tiny hooves tap the table. It noses a twig, and three yellow leaves unfurl. The child takes a breath. One leaf flutters up. The stag follows it with a turn of the head, then looks straight at us, all sixteen antler points against the sky.</p>
+</div>
+</details>
+</main>
+<script src="captions.js"></script>
+</body>
+</html>

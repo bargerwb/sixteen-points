@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+clang++ -std=c++17 -fobjc-arc -O3 -ffast-math -framework Foundation -framework Metal render.mm scene.cpp stag.cpp hands.cpp -o render

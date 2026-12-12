@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+ffmpeg -nostdin -v error -y -i Sixteen-Points-master.mov -vf 'scale=960:540:flags=lanczos,format=yuv420p' -c:v libx264 -preset slow -threads 8 -crf 19 -maxrate 3400k -bufsize 5500k -g 48 -movflags +faststart -color_primaries bt709 -colorspace bt709 -color_trc bt709 -c:a aac -b:a 160k web/sixteen-points-mobile.mp4

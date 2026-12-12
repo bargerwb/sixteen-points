@@ -1,0 +1,16 @@
+#!/bin/bash
+# Rebuild locally, without a frame cache. Allow 1.5 GB for the two versions.
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p web proof
+if [[ "${1:-all}" == all ]]; then
+ python3 -B marks.py
+ python3 -B score.py
+ ./build
+ EXPOSE=1 ./render 3840 0 600 | ffmpeg -nostdin -v warning -y -f rawvideo -r 24 -s 3840x2160 -pix_fmt rgba -i - -i mix.wav \
+  -vf 'scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv444p10le' -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -c:v prores_ks -profile:v 4 -vendor apl0 -threads 8 -c:a pcm_s24le -metadata title="Sixteen Points" Sixteen-Points-master.mov
+fi
+ffmpeg -nostdin -v warning -y -i Sixteen-Points-master.mov -vf 'format=yuv420p' -c:v libx264 -crf 18 -preset slow -threads 10 -movflags +faststart -maxrate 14M -bufsize 22M -g 48 -color_primaries bt709 -colorspace bt709 -color_trc bt709 -c:a aac -b:a 224k web/sixteen-points.mp4
+ffmpeg -nostdin -v error -y -ss 24.0833333 -i Sixteen-Points-master.mov -frames:v 1 -q:v 1 web/poster.jpg
+./mobile

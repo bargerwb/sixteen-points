@@ -1,0 +1,16 @@
+.DS_Store
+.venv/
+__pycache__/
+*.mov
+*.wav
+*.dat
+*.csv
+*.png
+*.mp4
+!/web/sixteen-points.mp4
+!/web/sixteen-points-mobile.mp4
+*.o
+/render
+/measure
+/proof/
+!/mesh-view.mp4
