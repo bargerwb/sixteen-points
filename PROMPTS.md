@@ -8,7 +8,7 @@ These are my nine messages in order, through the third cut. I kept the typos. Th
 
 ---
 
-> make it hte most ambtiot and original and impossibly beautiful animated short you can possible produce
+> make it the most ambitious and original and impossibly beautiful animated short you can possible produce
 
 ## After seeing the film
 
@@ -31,8 +31,6 @@ These are my nine messages in order, through the third cut. I kept the typos. Th
 > I just mean make it
 
 ---
-
-> like work
 
 ## The last request
 
