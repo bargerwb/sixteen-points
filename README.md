@@ -8,8 +8,6 @@ A child draws a stag. The stag comes off the page and the child becomes a drawin
 
 I gave GPT-6.3 Astra in Codex a written brief for an animated short. I asked for original geometry and animation, and left the rendering approach open. It wrote a little 3D renderer specifically for this shot. The film rendered locally on my MacBook.
 
-The part I kept coming back to was the room. When the stag comes to life, the kid has to draw **everything**. That meant building the kitchen twice.
-
 ## The same shot in triangles
 
 [![The hand is fully shaded on the right while the left shows the stag lifting out of the mesh.](stills/wipe.jpg)](https://raw.githubusercontent.com/bargerwb/sixteen-points/main/mesh-wipe.mp4)
